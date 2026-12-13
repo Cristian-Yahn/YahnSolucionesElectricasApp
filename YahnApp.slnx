@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/YahnApp.Application/YahnApp.Application.csproj" />
+    <Project Path="src/YahnApp.Domain/YahnApp.Domain.csproj" />
+    <Project Path="src/YahnApp.Infrastructure/YahnApp.Infrastructure.csproj" />
+    <Project Path="src/YahnApp.UI/YahnApp.UI.csproj" />
+  </Folder>
+</Solution>
