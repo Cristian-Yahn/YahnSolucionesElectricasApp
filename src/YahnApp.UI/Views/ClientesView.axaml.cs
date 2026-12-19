@@ -1,6 +1,11 @@
+using Avalonia.Controls;
+
 namespace YahnApp.UI.Views;
 
-public class ClientesView_axaml
+public partial class ClientesView : UserControl
 {
-    
+    public ClientesView()
+    {
+        InitializeComponent();
+    }
 }

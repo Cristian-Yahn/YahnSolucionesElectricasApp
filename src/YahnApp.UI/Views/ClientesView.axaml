@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:YahnApp.UI.ViewModels" xmlns:dom="using:YahnApp.Domain.entities" x:Class="YahnApp.UI.Views.ClientesView" x:DataType="vm:ClientesViewModel">
+    <!-- Dos columnas: la lista a la izquierda (doble de ancho) y el formulario a la derecha -->
+    <Grid ColumnDefinitions="2*,*" ColumnSpacing="16" Margin="16">
+        <!-- ========== COLUMNA IZQUIERDA: buscador y lista ========== -->
+        <Grid Grid.Column="0" RowDefinitions="Auto,*" RowSpacing="8">
+            <!-- Si tu version de Avalonia marca Watermark como obsoleto, usa PlaceholderText -->
+            <TextBox Grid.Row="0" Text="{Binding Busqueda}" PlaceholderText="Buscar por nombre o razón social..." />
+
+            <ListBox Grid.Row="1" ItemsSource="{Binding Clientes}" SelectedItem="{Binding Seleccionado}">
+                <ListBox.ItemTemplate>
+                    <!-- Como se dibuja CADA fila de la lista -->
+                    <DataTemplate x:DataType="dom:Cliente">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{Binding Nombre}" FontWeight="Bold" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="6" Opacity="0.7">
+                                <TextBlock Text="{Binding TipoDoc}" />
+                                <TextBlock Text="{Binding Documento}" />
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Spacing="4" Opacity="0.7">
+                                <TextBlock Text="{Binding Calle}" />
+                                <TextBlock Text="{Binding Nro}" />
+                                <TextBlock Text="-" />
+                                <TextBlock Text="{Binding Ciudad}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+
+        <!-- ========== COLUMNA DERECHA: formulario ========== -->
+        <ScrollViewer Grid.Column="1">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Datos del cliente" FontSize="18" FontWeight="Bold" />
+
+                <TextBlock Text="Nombre o razón social" />
+                <TextBox Text="{Binding Nombre}" />
+
+                <TextBlock Text="Tipo de cliente" />
+                <ComboBox ItemsSource="{Binding CategoriasPersona}" SelectedItem="{Binding TipoPersona}" HorizontalAlignment="Stretch" />
+
+                <TextBlock Text="Tipo de documento" />
+                <ComboBox ItemsSource="{Binding CategoriasDocumentos}" SelectedItem="{Binding TipoDoc}" HorizontalAlignment="Stretch" />
+
+                <TextBlock Text="Número de documento" />
+                <TextBox Text="{Binding Documento}" />
+
+                <!-- Calle (ancha) y número (angosto) en la misma fila -->
+                <Grid ColumnDefinitions="3*,*" ColumnSpacing="8">
+                    <StackPanel Grid.Column="0" Spacing="8">
+                        <TextBlock Text="Calle" />
+                        <TextBox Text="{Binding Calle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="8">
+                        <TextBlock Text="Número" />
+                        <TextBox Text="{Binding Nro}" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Ciudad" />
+                <TextBox Text="{Binding Ciudad}" />
+
+                <TextBlock Text="Email (opcional)" />
+                <TextBox Text="{Binding Email}" />
+
+                <TextBlock Text="Teléfono (opcional)" />
+                <TextBox Text="{Binding Telefono}" />
+
+                <!-- Mensaje de error: solo se ve si MensajeError tiene texto -->
+                <TextBlock Text="{Binding MensajeError}" Foreground="Red" TextWrapping="Wrap" IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Guardar" Command="{Binding GuardarCommand}" Classes="accent" />
+                    <Button Content="Nuevo" Command="{Binding NuevoCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

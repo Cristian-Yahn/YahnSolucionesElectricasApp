@@ -13,7 +13,7 @@ public class ClienteRepository : IClienteRepository
     
     public async Task<List<Cliente>> ListarAsync() => await _db.Clientes.AsNoTracking().ToListAsync();
 
-    public async Task<Cliente> ObtenerPorIdAsync(int id) => await _db.Clientes.FindAsync(id);
+    public async Task<Cliente?> ObtenerPorIdAsync(int id) => await _db.Clientes.FindAsync(id);
 
     public async Task<Cliente> AgregarAsync(Cliente cliente)
     {

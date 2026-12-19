@@ -5,7 +5,7 @@ namespace YahnApp.Domain.entities;
 public class Cliente
 {
     public int IdCliente {get; private set;}
-    private string _nombre = string.empty;
+    private string _nombre = string.Empty;
     public string Nombre {get {return _nombre;} set
         {
             ValidarRequerido(value, "Nombre");
@@ -27,7 +27,7 @@ public class Cliente
             throw new ArgumentException($"Campo obligatorio: {campo}");
     }
 
-    public Cliente(string nombre, CategoriaPersona persona, string documento, CategoriaDocumento tipoDoc, string calle, string nro, string ciudad, string? email, string? telefono)
+    public Cliente(string nombre, CategoriaPersona tipoPersona, string documento, CategoriaDocumento tipoDoc, string calle, string nro, string ciudad, string? email, string? telefono)
     {
         ValidarRequerido(documento, "NumeroDocumento");
         ValidarRequerido(calle, "Calle");
@@ -35,7 +35,7 @@ public class Cliente
         ValidarRequerido(ciudad, "Ciudad");
 
         Nombre = nombre;
-        TipoPersona = persona;
+        TipoPersona = tipoPersona;
         Documento = documento;
         TipoDoc = tipoDoc;
         Calle = calle;
