@@ -33,7 +33,7 @@
         <!-- ========== COLUMNA DERECHA: formulario ========== -->
         <ScrollViewer Grid.Column="1">
             <StackPanel Spacing="8">
-                <TextBlock Text="Datos del cliente" FontSize="18" FontWeight="Bold" />
+                <TextBlock Text="{Binding Titulo}" FontSize="18" FontWeight="Bold" />
 
                 <TextBlock Text="Nombre o razón social" />
                 <TextBox Text="{Binding Nombre}" />
@@ -70,6 +70,7 @@
 
                 <!-- Mensaje de error: solo se ve si MensajeError tiene texto -->
                 <TextBlock Text="{Binding MensajeError}" Foreground="Red" TextWrapping="Wrap" IsVisible="{Binding MensajeError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{Binding MensajeOk}" Foreground="LimeGreen" TextWrapping="Wrap" IsVisible="{Binding MensajeOk, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Content="Guardar" Command="{Binding GuardarCommand}" Classes="accent" />

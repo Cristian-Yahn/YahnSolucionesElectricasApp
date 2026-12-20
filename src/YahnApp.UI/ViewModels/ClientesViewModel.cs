@@ -16,6 +16,8 @@ public partial class ClientesViewModel : ViewModelBase
     private readonly ClienteService _clienteService;
     private List<Cliente> _todos = new();
 
+    private Cliente? _enEdicion;
+
     // --Pantalla--
     public ObservableCollection<Cliente> Clientes { get; } = new();
     
@@ -37,6 +39,8 @@ public partial class ClientesViewModel : ViewModelBase
     [ObservableProperty] private string _ciudad = "";
     [ObservableProperty] private string _email = "";
     [ObservableProperty] private string _telefono = "";
+    [ObservableProperty] private string _titulo = "Nuevo Cliente";
+    [ObservableProperty] private string? _mensajeOk;
 
     public ClientesViewModel(ClienteService clienteService)
     {
@@ -48,11 +52,18 @@ public partial class ClientesViewModel : ViewModelBase
     partial void OnSeleccionadoChanged(Cliente? value)
     {
         if (value is null) return;
+        
+        _enEdicion = value;
+        Titulo = $"Editando : {value.Nombre}";
+        MensajeError = null;
+        MensajeOk = null;
+        
         Nombre = value.Nombre;
         TipoPersona = value.TipoPersona;
         Documento = value.Documento;
         TipoDoc = value.TipoDoc;
         Calle = value.Calle;
+        Nro = value.Nro;
         Ciudad = value.Ciudad;
         Email = value.Email ?? "";
         Telefono = value.Telefono ?? "";
@@ -64,14 +75,24 @@ public partial class ClientesViewModel : ViewModelBase
     [RelayCommand]
     private async Task CargarAsync()
     {
-        _todos = await _clienteService.ListarAsync();
-        Filtrar();
+        try
+        {
+            _todos = await _clienteService.ListarAsync();
+            Filtrar();   
+        }
+        catch (Exception)
+        {
+            MensajeError = "No se pudo cargar la lista";
+        }
     }
 
     [RelayCommand]
     private void Nuevo()
     {
+        _enEdicion = null;
         Seleccionado = null;
+        Titulo = "Nuevo cliente";
+
         Nombre = "";
         TipoPersona = CategoriaPersona.Persona;
         Documento = "";
@@ -81,19 +102,24 @@ public partial class ClientesViewModel : ViewModelBase
         Ciudad = "";
         Email = "";
         Telefono = "";
+
         MensajeError = null;
+        MensajeOk = null;
     }
 
     [RelayCommand]
     private async Task GuardarAsync()
     {
         MensajeError = null;
+        MensajeOk = null;
 
         if (!ValidarObligatorios()) return;
+
+        var esModificacion = _enEdicion is not null;
         
         try
         {
-            if (Seleccionado is null)
+            if (_enEdicion is null)
             {
                 // Alta de objeto
                 var nuevo = new Cliente(Nombre, TipoPersona, Documento, TipoDoc, Calle, Nro, Ciudad, NullSiVacio(Email), NullSiVacio(Telefono));
@@ -101,27 +127,33 @@ public partial class ClientesViewModel : ViewModelBase
             }
             else
             {
-                Seleccionado.Nombre = Nombre;
-                Seleccionado.TipoPersona = TipoPersona;
-                Seleccionado.Documento = Documento;
-                Seleccionado.TipoDoc = TipoDoc;
-                Seleccionado.Calle = Calle;
-                Seleccionado.Nro = Nro;
-                Seleccionado.Ciudad = Ciudad;
-                Seleccionado.Email = NullSiVacio(Email);
-                Seleccionado.Telefono = NullSiVacio(Telefono);
+                _enEdicion.Nombre = Nombre;
+                _enEdicion.TipoPersona = TipoPersona;
+                _enEdicion.Documento = Documento;
+                _enEdicion.TipoDoc = TipoDoc;
+                _enEdicion.Calle = Calle;
+                _enEdicion.Nro = Nro;
+                _enEdicion.Ciudad = Ciudad;
+                _enEdicion.Email = NullSiVacio(Email);
+                _enEdicion.Telefono = NullSiVacio(Telefono);
 
-                await _clienteService.ActualizarAsync(Seleccionado);
+                await _clienteService.ActualizarAsync(_enEdicion);
             }
             
             Nuevo();
             await CargarAsync();
+            MensajeOk = esModificacion ? "Cambios guardados" : "Cliente creado";
         }
         catch (ArgumentException ex)
         {
             MensajeError = ex.Message;
         }
+        catch (Exception)
+        {
+            MensajeError = "No se pudo guardar. Intenta de nuevo";
+        }
     }
+
 
     //Auxiliar
     private void Filtrar()
